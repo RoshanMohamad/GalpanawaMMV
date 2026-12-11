@@ -240,10 +240,10 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as wor
 - [x] **R-20** Term 1 → 2 → 3 progress report; top achievers and students needing remedial support — three-term progress with rank/average change, top achievers, students graded W, per-student report card PDF; verified live
 
 ### National exams (proposal §6)
-- [ ] **R-21** Grade 5 Scholarship: index no, marks, district cut-off comparison, pass/fail, class pass %
-- [ ] **R-22** O/L: index no, subject grades, A/L qualification status, subject-wise school pass rate
-- [ ] **R-23** A/L: index no, stream, subject grades, Z-score, district/island rank, university eligibility
-- [ ] **R-24** Year-over-year national exam trend reports (2010–2040)
+- [x] **R-21** Grade 5 Scholarship: index no, marks, district cut-off comparison, pass/fail, class pass % — marks vs the year/district/medium cut-off, pass/fail, pass % by class; verified live 11/12/2026
+- [x] **R-22** O/L: index no, subject grades, A/L qualification status, subject-wise school pass rate — A/L qualification from the per-year rule with reasons, subject-wise pass rates; verified live 11/12/2026
+- [x] **R-23** A/L: index no, stream, subject grades, Z-score, district/island rank, university eligibility — z-score, ranks and eligibility are imported, never calculated; verified live 11/12/2026
+- [x] **R-24** Year-over-year national exam trend reports (2010–2040) — yearly pass-rate table plus one-subject-over-the-years view, Excel export; verified live 11/12/2026
 
 ### Search (proposal §7)
 - [x] **R-25** Search by admission no or national exam index no — admission no and national-exam index no (Scholarship, O/L, A/L) verified live 11/12/2026
@@ -260,8 +260,8 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as wor
 - [~] **R-34** One-click PDF and Excel export: mark sheets, teacher timetables, rank lists, attendance registers, certificates — done so far: class mark sheet (PDF A4 landscape + Excel), student report card (PDF), class attendance report (PDF + Excel), class/teacher/master timetables (PDF; the HTTP routes were not live-tested, only the PDF rendering in a unit test); certificates come with their module
 
 ### Added by developer (not in proposal, needed to deliver it)
-- [~] **R-35** Historical data import (2010–present) from Excel templates, with validation report — student import verified live (template, check-only, per-row report, class auto-creation); staff and marks import still to do
-- [~] **R-36** Audit log for marks, results and personal-data edits — settings, users, registry actions, term lock/unlock and edits to existing marks are logged (verified live); national-exam results logging lands in Phase 6
+- [~] **R-35** Historical data import (2010–present) from Excel templates, with validation report — student import verified live (template, check-only, per-row report, class auto-creation) and national exam results import (Scholarship, O/L, A/L) verified live; staff and marks import still to do
+- [~] **R-36** Audit log for marks, results and personal-data edits — settings, users, registry actions, term lock/unlock and edits to existing marks are logged (verified live); national-exam results (import, manual entry, delete) are logged too, verified live
 - [~] **R-37** Settings screen: grade bands, periods/day, leave types, streams, O/L qualification rule, scholarship cut-offs — all settings pages render against the live DB; saving each form not yet exercised
 - [ ] **R-38** Principal dashboard: today's attendance, staff on leave, upcoming tasks, latest exam summaries
 - [ ] **R-39** Free-tier hosting on Oracle VM + Cloudflare Tunnel, with encrypted backups to R2 and the school's Drive, monthly restore test, and System health card (§2a, §8)
@@ -349,6 +349,7 @@ Track answers here; don't guess on these.
 14. Does a **Late** mark count as present for attendance %? The Figma design currently assumes yes (attendance % = (school days − absent) ÷ school days). Late is still reported separately.
 15. Class Teachers may correct their class attendance register for the last 7 days (Admin Clerk and Principal: any date). Confirm this policy, and the staff start time used for lateness (07:30).
 16. Bell times for each period (needed on timetable printouts), and any rule for sharing relief fairly between teachers.
+17. National exam results: confirm the year label to store (exam year or results year), and the exact subject names used for the first language and Mathematics, because the A/L qualification check recognises them by name.
 
 ---
 
