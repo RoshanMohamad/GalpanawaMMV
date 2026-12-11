@@ -55,4 +55,5 @@ npm test                 # Vitest unit tests for lib/domain
 - Phase 5 timetable: teaching assignments with weekly load, editable class timetable with clash detection, teacher and master timetables, daily relief, PDF prints; `npm run db:seed-demo-timetable` fills a demo timetable
 - Phase 6 national exams: Scholarship, O/L and A/L results with cut-off comparison, A/L qualification, subject pass rates, year-by-year trends, Excel import and entry, Excel export
 - Phase 7 activities and certificates: sports, clubs, prefects, awards and conduct remarks; Leaving and Character certificates with serial numbers, Clerk drafts and Principal signs, PDF print
+- Phase 8 hardening: Principal dashboard (today's attendance, staff on leave, tasks, latest exam results), monthly attendance register export, System health with backup and restore-test status, backup and restore scripts, Dockerfile, compose.prod.yml, CI workflow, and docs (docs/backup.md, docs/deploy.md, docs/user-manual.md). Not yet run on a real VM.
 - Still to do in Phase 1: staff Excel import

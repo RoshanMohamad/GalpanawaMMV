@@ -256,15 +256,15 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as wor
 - [x] **R-30** Co-curricular, sports, prefects, awards, conduct remarks — activities by year and type, conduct remarks, student page summary; Class Teachers limited to own class; verified live 11/12/2026 (the student page card could not be opened on this low-memory machine, so it is checked by typecheck only)
 - [x] **R-31** Auto-generated Leaving and Character certificates (serial numbered) — Clerk drafts, Principal signs, serial numbers never reused, A4 PDF with a DRAFT banner until signed; wording is a placeholder until the school gives a sample (question 8); verified live 11/12/2026
 - [~] **R-32** Role-based access: Principal, Admin Clerk, Class Teacher — sign-in, role-filtered nav, restricted pages and own-class scoping verified live 11/12/2026; lockout and force-change flow not yet exercised
-- [ ] **R-33** Automated daily backups, local + cloud
-- [~] **R-34** One-click PDF and Excel export: mark sheets, teacher timetables, rank lists, attendance registers, certificates — done so far: class mark sheet (PDF A4 landscape + Excel), student report card (PDF), class attendance report (PDF + Excel), class/teacher/master timetables (PDF; the HTTP routes were not live-tested, only the PDF rendering in a unit test), leaving and character certificates (PDF)
+- [~] **R-33** Automated daily backups, local + cloud — `scripts/backup.sh` (pg_dump, age encryption, retention, R2 and Drive copies, status recorded for System health) and `scripts/restore-test.sh` written, syntax-checked, and the status recording and local pruning tested; not yet run end to end because age, rclone and a VM are not available on the dev machine. Setup and rebuild steps in `docs/backup.md`
+- [~] **R-34** One-click PDF and Excel export: mark sheets, teacher timetables, rank lists, attendance registers, certificates — done so far: monthly attendance register (Excel + PDF A4 landscape, `layout=register`; PDF rendering unit-tested, HTTP route not live-tested), rank lists (the class mark sheet is ordered by rank), class mark sheet (PDF A4 landscape + Excel), student report card (PDF), class attendance report (PDF + Excel), class/teacher/master timetables (PDF; the HTTP routes were not live-tested, only the PDF rendering in a unit test), leaving and character certificates (PDF)
 
 ### Added by developer (not in proposal, needed to deliver it)
 - [~] **R-35** Historical data import (2010–present) from Excel templates, with validation report — student import verified live (template, check-only, per-row report, class auto-creation) and national exam results import (Scholarship, O/L, A/L) verified live; staff and marks import still to do
 - [~] **R-36** Audit log for marks, results and personal-data edits — settings, users, registry actions, term lock/unlock and edits to existing marks are logged (verified live); national-exam results (import, manual entry, delete) are logged too, verified live
 - [~] **R-37** Settings screen: grade bands, periods/day, leave types, streams, O/L qualification rule, scholarship cut-offs — all settings pages render against the live DB; saving each form not yet exercised
-- [ ] **R-38** Principal dashboard: today's attendance, staff on leave, upcoming tasks, latest exam summaries
-- [ ] **R-39** Free-tier hosting on Oracle VM + Cloudflare Tunnel, with encrypted backups to R2 and the school's Drive, monthly restore test, and System health card (§2a, §8)
+- [x] **R-38** Principal dashboard: today's attendance, staff on leave, upcoming tasks, latest exam summaries — dashboard per role (Principal, Clerk, Class Teacher own class) with today's attendance %, staff on leave, tasks (unmarked registers, pending leave, certificates to sign, stale backup), latest term and national exam results; verified live 11/12/2026
+- [~] **R-39** Free-tier hosting on Oracle VM + Cloudflare Tunnel, with encrypted backups to R2 and the school's Drive, monthly restore test, and System health card (§2a, §8) — Dockerfile, `compose.prod.yml` (config validated), Caddyfile, `.env.production.example`, CI workflow and `docs/deploy.md` written, and the System health card reads backup and restore status (verified live); the images were never built and nothing is deployed yet
 
 ---
 
@@ -350,6 +350,7 @@ Track answers here; don't guess on these.
 15. Class Teachers may correct their class attendance register for the last 7 days (Admin Clerk and Principal: any date). Confirm this policy, and the staff start time used for lateness (07:30).
 16. Bell times for each period (needed on timetable printouts), and any rule for sharing relief fairly between teachers.
 17. National exam results: confirm the year label to store (exam year or results year), and the exact subject names used for the first language and Mathematics, because the A/L qualification check recognises them by name.
+18. Who will hold the `age` private key for backups? The plan is the developer and the Principal (CLAUDE.md §8). Confirm both, and whether the Principal prefers a sealed paper copy.
 
 ---
 

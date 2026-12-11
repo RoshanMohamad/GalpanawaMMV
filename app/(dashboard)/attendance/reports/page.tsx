@@ -92,6 +92,16 @@ export default async function ReportsPage({ searchParams }: PageProps<"/attendan
                 <Link href={`/api/attendance/${data.cls.id}/report?${exportQuery}&format=pdf`} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold hover:bg-page">
                   PDF
                 </Link>
+                {period.kind === "month" && (
+                  <>
+                    <Link href={`/api/attendance/${data.cls.id}/report?${exportQuery}&layout=register&format=xlsx`} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold hover:bg-page">
+                      Register Excel
+                    </Link>
+                    <Link href={`/api/attendance/${data.cls.id}/report?${exportQuery}&layout=register&format=pdf`} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold hover:bg-page">
+                      Register PDF
+                    </Link>
+                  </>
+                )}
               </div>
             }
           >
