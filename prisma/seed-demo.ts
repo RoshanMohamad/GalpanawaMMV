@@ -62,6 +62,7 @@ async function reset() {
   await db.oLSubjectGrade.deleteMany({ where: { olResult: { studentId: inIds } } });
   await db.aLSubjectGrade.deleteMany({ where: { alResult: { studentId: inIds } } });
   for (const m of [db.oLResult, db.aLResult, db.scholarshipResult, db.guardian, db.activity, db.conductNote]) await (m as unknown as { deleteMany: (a: object) => Promise<unknown> }).deleteMany({ where: { studentId: inIds } });
+  await db.examMark.deleteMany({ where: { enrolment: { studentId: inIds } } });
   await db.enrolment.deleteMany({ where: { studentId: inIds } });
   await db.student.deleteMany({ where: { id: inIds } });
   const staff = { in: (await db.staff.findMany({ where: { staffNo: { startsWith: "DEMO-" } }, select: { id: true } })).map((s) => s.id) };
@@ -214,7 +215,31 @@ async function main() {
     });
   }
 
-  console.log(`Demo data loaded: ${ready.length} students, ${enrolData.length} enrolments, ${staffIds.length} staff, ${classIds.size} classes, ${sch.length} scholarship, ${ol.length} O/L, ${al.length} A/L results.`);
+
+  // Term exam marks: 2025 terms 1–3 and 2026 terms 1–2 (term 3 left empty so entry can be tried).
+  const demoSubjects = await db.subject.findMany({ where: { code: { in: SUBJECTS.map((s) => s[0]) } } });
+  const termIds = new Map<string, string>();
+  for (const [y, n] of [[2025, 1], [2025, 2], [2025, 3], [2026, 1], [2026, 2]] as const) {
+    const t = await db.term.upsert({ where: { academicYearId_number: { academicYearId: years.get(y)!, number: n } }, create: { academicYearId: years.get(y)!, number: n }, update: {} });
+    termIds.set(`${y}|${n}`, t.id);
+  }
+  const markEnrolments = await db.enrolment.findMany({ where: { student: { admissionNo: { startsWith: "DEMO-" } }, academicYearId: { in: [years.get(2025)!, years.get(2026)!] } }, select: { id: true, academicYearId: true } });
+  const ability = new Map<string, number>();
+  const marksRows: { termId: string; enrolmentId: string; subjectId: string; mark: number | null; isAbsent: boolean }[] = [];
+  for (const e of markEnrolments) {
+    const year = e.academicYearId === years.get(2025) ? 2025 : 2026;
+    const studentBase = ability.get(e.id.slice(0, 8)) ?? (ability.set(e.id.slice(0, 8), 35 + rand() * 50), ability.get(e.id.slice(0, 8))!);
+    for (const n of year === 2025 ? [1, 2, 3] : [1, 2]) {
+      for (const s of demoSubjects) {
+        const absent = rand() < 0.01;
+        const m = Math.max(0, Math.min(100, Math.round(studentBase + (rand() - 0.5) * 36 + n * 2)));
+        marksRows.push({ termId: termIds.get(`${year}|${n}`)!, enrolmentId: e.id, subjectId: s.id, mark: absent ? null : m, isAbsent: absent });
+      }
+    }
+  }
+  for (let i = 0; i < marksRows.length; i += 5000) await db.examMark.createMany({ data: marksRows.slice(i, i + 5000), skipDuplicates: true });
+
+  console.log(`Demo data loaded: ${ready.length} students, ${enrolData.length} enrolments, ${staffIds.length} staff, ${classIds.size} classes, ${sch.length} scholarship, ${ol.length} O/L, ${al.length} A/L results, ${marksRows.length} exam marks.`);
 }
 
 main().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => db.$disconnect());

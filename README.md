@@ -49,4 +49,6 @@ npm test                 # Vitest unit tests for lib/domain
 - Excel import of students (`/students/import`): downloadable template, "check only" mode, per-row problem report
 - Class Teachers only see students in classes where they are the class teacher
 - Verified against a live database (sign-in, registry flows, promotion, Excel import, own-class scoping)
+- Phase 2 search: `/search` plus live suggestions in the top bar; `npm run db:seed-demo` loads fake multi-year data for trying it
+- Phase 3 term exams: marks grid with autosave, ranks, averages, grade distribution, progress, term lock, PDF/Excel mark sheets and report cards; subjects under Settings
 - Still to do in Phase 1: staff Excel import

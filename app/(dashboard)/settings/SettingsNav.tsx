@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/settings/grade-bands", label: "Grade bands" },
   { href: "/settings/rules", label: "Attendance & exam rules" },
   { href: "/settings/periods", label: "Periods & timetable" },
+  { href: "/settings/subjects", label: "Subjects" },
   { href: "/settings/leave-types", label: "Leave types" },
   { href: "/settings/streams", label: "A/L streams" },
   { href: "/settings/ol-rule", label: "O/L qualification rule" },

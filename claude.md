@@ -233,11 +233,11 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as wor
 - [ ] **R-15** Leave log (Casual, Medical, Duty) + monthly summary for the Principal
 
 ### Term exams (proposal §5)
-- [ ] **R-16** Marks entry per class × subject × term (spreadsheet-style grid, keyboard navigable, autosave)
-- [ ] **R-17** Total marks and class rank (1st, 2nd, 3rd + full order)
-- [ ] **R-18** Student average and class subject average
-- [ ] **R-19** Auto grade A/B/C/S/W + per-subject count and % of each grade
-- [ ] **R-20** Term 1 → 2 → 3 progress report; top achievers and students needing remedial support
+- [x] **R-16** Marks entry per class × subject × term (spreadsheet-style grid, keyboard navigable, autosave) — grid with arrow/Enter navigation and autosave; AB stored separately from 0; verified live 11/12/2026
+- [x] **R-17** Total marks and class rank (1st, 2nd, 3rd + full order) — total, class rank with ties (1, 2, 2, 4), top three; verified live
+- [x] **R-18** Student average and class subject average — student average (over subjects sat) and class subject average (non-absent); verified live
+- [x] **R-19** Auto grade A/B/C/S/W + per-subject count and % of each grade — grade per mark from the year's grade bands, count and % per grade per subject, pass rate; verified live
+- [x] **R-20** Term 1 → 2 → 3 progress report; top achievers and students needing remedial support — three-term progress with rank/average change, top achievers, students graded W, per-student report card PDF; verified live
 
 ### National exams (proposal §6)
 - [ ] **R-21** Grade 5 Scholarship: index no, marks, district cut-off comparison, pass/fail, class pass %
@@ -257,11 +257,11 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as wor
 - [ ] **R-31** Auto-generated Leaving and Character certificates (serial numbered)
 - [~] **R-32** Role-based access: Principal, Admin Clerk, Class Teacher — sign-in, role-filtered nav, restricted pages and own-class scoping verified live 11/12/2026; lockout and force-change flow not yet exercised
 - [ ] **R-33** Automated daily backups, local + cloud
-- [ ] **R-34** One-click PDF and Excel export: mark sheets, teacher timetables, rank lists, attendance registers, certificates
+- [~] **R-34** One-click PDF and Excel export: mark sheets, teacher timetables, rank lists, attendance registers, certificates — done so far: class mark sheet (PDF A4 landscape + Excel) and student report card (PDF); timetables, attendance registers and certificates come with their modules
 
 ### Added by developer (not in proposal, needed to deliver it)
 - [~] **R-35** Historical data import (2010–present) from Excel templates, with validation report — student import verified live (template, check-only, per-row report, class auto-creation); staff and marks import still to do
-- [~] **R-36** Audit log for marks, results and personal-data edits — audit entries verified live for student/staff/class/import actions; marks and results logging lands with those modules
+- [~] **R-36** Audit log for marks, results and personal-data edits — settings, users, registry actions, term lock/unlock and edits to existing marks are logged (verified live); national-exam results logging lands in Phase 6
 - [~] **R-37** Settings screen: grade bands, periods/day, leave types, streams, O/L qualification rule, scholarship cut-offs — all settings pages render against the live DB; saving each form not yet exercised
 - [ ] **R-38** Principal dashboard: today's attendance, staff on leave, upcoming tasks, latest exam summaries
 - [ ] **R-39** Free-tier hosting on Oracle VM + Cloudflare Tunnel, with encrypted backups to R2 and the school's Drive, monthly restore test, and System health card (§2a, §8)
