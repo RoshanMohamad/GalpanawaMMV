@@ -214,7 +214,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as wor
 ### Registry (proposal §2)
 - [x] **R-01** Student master registry: admission no, full name, NIC, DOB, gender, admission date, guardian contacts — verified live 11/12/2026 (sign-in, create/edit, validation errors, audit entries, own-class scoping)
 - [x] **R-02** Annual class promotions (bulk promote a class to next grade at year end, with exceptions) — verified live 11/12/2026: promote / repeat / left per student, history kept, already-promoted class cannot be re-run
-- [~] **R-03** Date of leaving and leaving-certificate issuance — leaving date + reason verified live; the certificate itself is R-31 (Phase 7)
+- [x] **R-03** Date of leaving and leaving-certificate issuance — leaving date and reason verified live; the leaving certificate is R-31 (done)
 - [x] **R-04** Staff registry: name, NIC, service grade, first appointment, joined school, qualifications, assigned subjects — verified live 11/12/2026; assigned subjects fill in once R-06 creates teaching assignments
 - [x] **R-05** Staff promotions history and transfer / retirement / resignation exit — verified live 11/12/2026: promotions update service grade; exit deactivates sign-in
 
@@ -253,11 +253,11 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as wor
 - [x] **R-29** Search by subject: teachers qualified/assigned; students with 'A' in a subject — teachers by qualification/assignment, students with an A (O/L, A/L, and term marks once Phase 3 adds them); verified live
 
 ### Other modules and security (proposal §8)
-- [ ] **R-30** Co-curricular, sports, prefects, awards, conduct remarks
-- [ ] **R-31** Auto-generated Leaving and Character certificates (serial numbered)
+- [x] **R-30** Co-curricular, sports, prefects, awards, conduct remarks — activities by year and type, conduct remarks, student page summary; Class Teachers limited to own class; verified live 11/12/2026 (the student page card could not be opened on this low-memory machine, so it is checked by typecheck only)
+- [x] **R-31** Auto-generated Leaving and Character certificates (serial numbered) — Clerk drafts, Principal signs, serial numbers never reused, A4 PDF with a DRAFT banner until signed; wording is a placeholder until the school gives a sample (question 8); verified live 11/12/2026
 - [~] **R-32** Role-based access: Principal, Admin Clerk, Class Teacher — sign-in, role-filtered nav, restricted pages and own-class scoping verified live 11/12/2026; lockout and force-change flow not yet exercised
 - [ ] **R-33** Automated daily backups, local + cloud
-- [~] **R-34** One-click PDF and Excel export: mark sheets, teacher timetables, rank lists, attendance registers, certificates — done so far: class mark sheet (PDF A4 landscape + Excel), student report card (PDF), class attendance report (PDF + Excel), class/teacher/master timetables (PDF; the HTTP routes were not live-tested, only the PDF rendering in a unit test); certificates come with their module
+- [~] **R-34** One-click PDF and Excel export: mark sheets, teacher timetables, rank lists, attendance registers, certificates — done so far: class mark sheet (PDF A4 landscape + Excel), student report card (PDF), class attendance report (PDF + Excel), class/teacher/master timetables (PDF; the HTTP routes were not live-tested, only the PDF rendering in a unit test), leaving and character certificates (PDF)
 
 ### Added by developer (not in proposal, needed to deliver it)
 - [~] **R-35** Historical data import (2010–present) from Excel templates, with validation report — student import verified live (template, check-only, per-row report, class auto-creation) and national exam results import (Scholarship, O/L, A/L) verified live; staff and marks import still to do

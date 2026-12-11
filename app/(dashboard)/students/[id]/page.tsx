@@ -7,6 +7,9 @@ import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/domain/dates";
 import { studentScope } from "@/lib/registry/scope";
+import { ACTIVITY_LABEL, activityLine } from "@/lib/domain/activities";
+import { CERT_LABEL } from "@/lib/domain/certificates";
+import Link from "next/link";
 import { listClassOptions } from "@/lib/registry/queries";
 import { addGuardian, clearLeaving, recordLeaving, removeGuardian, setEnrolment, updateStudent } from "../actions";
 import { StudentFields, isoDate } from "../StudentFields";
@@ -21,6 +24,9 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
     include: {
       guardians: { where: { deletedAt: null }, orderBy: { createdAt: "asc" } },
       enrolments: { orderBy: { academicYear: { year: "desc" } }, include: { class: { include: { grade: true } }, academicYear: true } },
+      activities: { where: { deletedAt: null }, orderBy: { year: "desc" } },
+      conductNotes: { where: { deletedAt: null }, orderBy: { date: "desc" }, take: 10 },
+      certificates: { orderBy: { createdAt: "desc" } },
     },
   });
   if (!student) notFound();
@@ -89,6 +95,57 @@ export default async function StudentPage({ params }: PageProps<"/students/[id]"
           </ActionForm>
         )}
       </Card>
+
+      <Card title="Co-curricular and conduct" subtitle="Sports, clubs, prefect posts, awards and remarks">
+        <ul className="flex flex-col gap-1 text-sm">
+          {student.activities.map((a) => (
+            <li key={a.id}>
+              <span className="font-mono text-xs text-muted">{a.year}</span> <Pill tone="navy">{ACTIVITY_LABEL[a.kind]}</Pill> {activityLine(a)}
+            </li>
+          ))}
+          {student.activities.length === 0 && <li className="text-muted">No activities recorded.</li>}
+        </ul>
+        {student.conductNotes.length > 0 && (
+          <ul className="mt-3 flex flex-col gap-1 border-t border-line pt-3 text-sm">
+            {student.conductNotes.map((n) => (
+              <li key={n.id}>
+                <span className="font-mono text-xs text-muted">{formatDate(n.date)}</span> {n.kind === "POSITIVE" ? <Pill tone="green">Positive</Pill> : <Pill tone="red">Discipline</Pill>} {n.note}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-3 text-xs">
+          <Link href="/activities" className="text-navy hover:underline">
+            Add or manage records
+          </Link>
+        </p>
+      </Card>
+
+      {can(user.role, "certificates.draft") && (
+        <Card title="Certificates">
+          <ul className="flex flex-col gap-1 text-sm">
+            {student.certificates.map((c) => (
+              <li key={c.id}>
+                <Link href={`/certificates/view?id=${c.id}`} className="font-mono text-navy hover:underline">
+                  {c.serialNo}
+                </Link>{" "}
+                {CERT_LABEL[c.kind]} · {c.status === "SIGNED" ? "issued" : c.status === "DRAFT" ? "draft" : "waiting for sign-off"}
+              </li>
+            ))}
+            {student.certificates.length === 0 && <li className="text-muted">None yet.</li>}
+          </ul>
+          <p className="mt-3 flex gap-4 text-xs">
+            {student.leavingDate && (
+              <Link href="/certificates/new?kind=LEAVING" className="text-navy hover:underline">
+                Draft leaving certificate
+              </Link>
+            )}
+            <Link href="/certificates/new?kind=CHARACTER" className="text-navy hover:underline">
+              Draft character certificate
+            </Link>
+          </p>
+        </Card>
+      )}
 
       <Card title="Guardians">
         <Table head={["Name", "Relationship", "Phone", canEdit ? "" : null]}>

@@ -29,6 +29,7 @@ export const CAPABILITIES = {
   "nationalExams.view": ["PRINCIPAL", "ADMIN_CLERK", "CLASS_TEACHER"],
   "timetable.edit": ["PRINCIPAL", "ADMIN_CLERK"],
   "timetable.view": ["PRINCIPAL", "ADMIN_CLERK", "CLASS_TEACHER"],
+  "activities.edit": ["PRINCIPAL", "ADMIN_CLERK", "CLASS_TEACHER"], // Class Teacher: own class students only
   "certificates.draft": ["PRINCIPAL", "ADMIN_CLERK"],
   "certificates.sign": ["PRINCIPAL"],
   "staff.view": ["PRINCIPAL", "ADMIN_CLERK"],
