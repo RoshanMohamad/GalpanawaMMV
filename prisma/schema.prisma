@@ -1,0 +1,726 @@
+// Galpanawa MMV — School Management System
+// Data model follows CLAUDE.md §5. Rules:
+//  - A student's class lives on Enrolment (per academic year), never on Student.
+//  - Soft delete only (deletedAt). Nothing in the 2010–2040 archive is hard-deleted.
+//  - Analytics (rank, averages, %) are computed in queries, never stored.
+//  - Attendance stores exceptions only (ABSENT / LATE); no row on a submitted school day = present.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum Role {
+  PRINCIPAL
+  ADMIN_CLERK
+  CLASS_TEACHER
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum StaffType {
+  TEACHING
+  NON_TEACHING
+}
+
+enum ExitType {
+  TRANSFER
+  RETIREMENT
+  RESIGNATION
+}
+
+enum EnrolmentStatus {
+  ACTIVE
+  PROMOTED
+  REPEATED
+  LEFT
+  COMPLETED
+}
+
+enum QualificationKind {
+  ACADEMIC
+  PROFESSIONAL
+}
+
+enum AttendanceStatus {
+  ABSENT
+  LATE
+}
+
+enum StaffAttendanceStatus {
+  PRESENT
+  LATE
+  ON_LEAVE
+  ABSENT
+}
+
+enum ActivityKind {
+  SPORT
+  CLUB
+  PREFECT
+  AWARD
+  OTHER
+}
+
+enum ConductKind {
+  POSITIVE
+  DISCIPLINE
+}
+
+enum CertificateKind {
+  LEAVING
+  CHARACTER
+}
+
+enum CertificateStatus {
+  DRAFT
+  WAITING_SIGN_OFF
+  SIGNED
+}
+
+enum Medium {
+  TAMIL
+  SINHALA
+  ENGLISH
+}
+
+// ───────────────────────── Users & security ─────────────────────────
+
+model User {
+  id                 String    @id @default(cuid())
+  username           String    @unique
+  displayName        String
+  passwordHash       String
+  role               Role
+  staffId            String?   @unique
+  staff              Staff?    @relation(fields: [staffId], references: [id])
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(true)
+  failedLoginCount   Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  createdById        String?
+  updatedById        String?
+
+  sessions  Session[]
+  auditLogs AuditLog[]
+}
+
+/// Server-side session. The cookie holds a random token; only its SHA-256 hash is stored here.
+model Session {
+  id        String   @id // sha256(token), hex
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  userAgent String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Append-only. Never updated or deleted by the app.
+model AuditLog {
+  id       String   @id @default(cuid())
+  userId   String?
+  user     User?    @relation(fields: [userId], references: [id])
+  action   String // e.g. "settings.gradeScale.update", "user.create", "marks.update"
+  entity   String // e.g. "GradeScale", "User", "ExamMark"
+  entityId String?
+  summary  String? // short human-readable description for the log list
+  before   Json?
+  after    Json?
+  at       DateTime @default(now())
+
+  @@index([at])
+  @@index([entity, entityId])
+  @@index([userId, at])
+}
+
+// ─────────────────────── Academic structure ───────────────────────
+
+model AcademicYear {
+  id        String   @id @default(cuid())
+  year      Int      @unique
+  isCurrent Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  terms               Term[]
+  classes             Class[]
+  enrolments          Enrolment[]
+  teachingAssignments TeachingAssignment[]
+  timetableSlots      TimetableSlot[]
+}
+
+model Term {
+  id             String       @id @default(cuid())
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
+  number         Int // 1..3
+  startDate      DateTime?    @db.Date
+  endDate        DateTime?    @db.Date
+  marksLockedAt  DateTime?
+  marksLockedById String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  examMarks ExamMark[]
+
+  @@unique([academicYearId, number])
+}
+
+model Grade {
+  id      String  @id @default(cuid())
+  level   Int     @unique // 1..13
+  classes Class[]
+}
+
+model Class {
+  id             String       @id @default(cuid())
+  gradeId        String
+  grade          Grade        @relation(fields: [gradeId], references: [id])
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
+  name           String // "A", "B", "Arts", "Bio"...
+  medium         Medium       @default(TAMIL)
+  classTeacherId String?
+  classTeacher   Staff?       @relation("ClassTeacher", fields: [classTeacherId], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+
+  enrolments            Enrolment[]
+  teachingAssignments   TeachingAssignment[]
+  timetableSlots        TimetableSlot[]
+  reliefDuties          ReliefDuty[]
+  attendanceSubmissions AttendanceSubmission[]
+
+  @@unique([academicYearId, gradeId, name])
+}
+
+model Subject {
+  id         String  @id @default(cuid())
+  code       String  @unique
+  name       String
+  gradeFrom  Int     @default(1)
+  gradeTo    Int     @default(13)
+  isOptional Boolean @default(false)
+  basket     String? // O/L basket group, A/L stream subject group...
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  deletedAt  DateTime?
+
+  studentSubjects     StudentSubject[]
+  teachingAssignments TeachingAssignment[]
+  timetableSlots      TimetableSlot[]
+  examMarks           ExamMark[]
+}
+
+// ─────────────────────────── Students ───────────────────────────
+
+model Student {
+  id               String    @id @default(cuid())
+  admissionNo      String    @unique
+  fullName         String
+  nameWithInitials String
+  nic              String? // as entered
+  nicNormalized    String? // uppercase, for search
+  dob              DateTime  @db.Date
+  gender           Gender
+  religion         String?
+  admissionDate    DateTime  @db.Date
+  leavingDate      DateTime? @db.Date
+  leavingReason    String?
+  address          String?
+  photoKey         String? // object key in R2 / disk, never the image itself
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  createdById      String?
+  updatedById      String?
+  deletedAt        DateTime?
+
+  guardians          Guardian[]
+  enrolments         Enrolment[]
+  scholarshipResults ScholarshipResult[]
+  olResults          OLResult[]
+  alResults          ALResult[]
+  activities         Activity[]
+  conductNotes       ConductNote[]
+  certificates       Certificate[]
+
+  @@index([nicNormalized])
+}
+
+model Guardian {
+  id           String    @id @default(cuid())
+  studentId    String
+  student      Student   @relation(fields: [studentId], references: [id])
+  name         String
+  relationship String
+  phone        String?
+  nic          String?
+  occupation   String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  @@index([studentId])
+}
+
+model Enrolment {
+  id             String          @id @default(cuid())
+  studentId      String
+  student        Student         @relation(fields: [studentId], references: [id])
+  academicYearId String
+  academicYear   AcademicYear    @relation(fields: [academicYearId], references: [id])
+  classId        String
+  class          Class           @relation(fields: [classId], references: [id])
+  promotedFromId String?
+  status         EnrolmentStatus @default(ACTIVE)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  createdById    String?
+  updatedById    String?
+
+  subjects   StudentSubject[]
+  attendance StudentAttendance[]
+  examMarks  ExamMark[]
+
+  @@unique([studentId, academicYearId])
+  @@index([academicYearId, classId])
+}
+
+model StudentSubject {
+  id          String    @id @default(cuid())
+  enrolmentId String
+  enrolment   Enrolment @relation(fields: [enrolmentId], references: [id])
+  subjectId   String
+  subject     Subject   @relation(fields: [subjectId], references: [id])
+
+  @@unique([enrolmentId, subjectId])
+}
+
+// ──────────────────────────── Staff ────────────────────────────
+
+model Staff {
+  id                   String    @id @default(cuid())
+  staffNo              String    @unique
+  fullName             String
+  nameWithInitials     String?
+  nic                  String
+  nicNormalized        String
+  dob                  DateTime? @db.Date
+  gender               Gender
+  type                 StaffType
+  serviceGrade         String?
+  phone                String?
+  firstAppointmentDate DateTime? @db.Date
+  joinedSchoolDate     DateTime? @db.Date
+  exitDate             DateTime? @db.Date
+  exitType             ExitType?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  createdById          String?
+  updatedById          String?
+  deletedAt            DateTime?
+
+  user                User?
+  classesTaught       Class[]              @relation("ClassTeacher")
+  qualifications      Qualification[]
+  promotions          StaffPromotion[]
+  teachingAssignments TeachingAssignment[]
+  timetableSlots      TimetableSlot[]
+  reliefAbsent        ReliefDuty[]         @relation("ReliefAbsent")
+  reliefCovering      ReliefDuty[]         @relation("ReliefCovering")
+  attendance          StaffAttendance[]
+  leaves              Leave[]
+
+  @@index([nicNormalized])
+}
+
+model Qualification {
+  id          String            @id @default(cuid())
+  staffId     String
+  staff       Staff             @relation(fields: [staffId], references: [id])
+  kind        QualificationKind
+  title       String
+  institution String?
+  year        Int?
+  createdAt   DateTime          @default(now())
+  deletedAt   DateTime?
+
+  @@index([staffId])
+}
+
+model StaffPromotion {
+  id            String   @id @default(cuid())
+  staffId       String
+  staff         Staff    @relation(fields: [staffId], references: [id])
+  fromGrade     String
+  toGrade       String
+  effectiveDate DateTime @db.Date
+  createdAt     DateTime @default(now())
+
+  @@index([staffId])
+}
+
+// ─────────────────────── Timetable & workload ───────────────────────
+
+model TeachingAssignment {
+  id             String       @id @default(cuid())
+  staffId        String
+  staff          Staff        @relation(fields: [staffId], references: [id])
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
+  classId        String
+  class          Class        @relation(fields: [classId], references: [id])
+  subjectId      String
+  subject        Subject      @relation(fields: [subjectId], references: [id])
+  periodsPerWeek Int
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([academicYearId, classId, subjectId, staffId])
+  @@index([staffId, academicYearId])
+}
+
+model TimetableSlot {
+  id             String       @id @default(cuid())
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id])
+  classId        String
+  class          Class        @relation(fields: [classId], references: [id])
+  day            Int // 1..5
+  period         Int // 1..8
+  subjectId      String
+  subject        Subject      @relation(fields: [subjectId], references: [id])
+  staffId        String
+  staff          Staff        @relation(fields: [staffId], references: [id])
+  room           String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  // Clash detection enforced by the database (R-10)
+  @@unique([academicYearId, classId, day, period])
+  @@unique([academicYearId, staffId, day, period])
+}
+
+model ReliefDuty {
+  id            String   @id @default(cuid())
+  date          DateTime @db.Date
+  period        Int
+  absentStaffId String
+  absentStaff   Staff    @relation("ReliefAbsent", fields: [absentStaffId], references: [id])
+  reliefStaffId String
+  reliefStaff   Staff    @relation("ReliefCovering", fields: [reliefStaffId], references: [id])
+  classId       String
+  class         Class    @relation(fields: [classId], references: [id])
+  createdAt     DateTime @default(now())
+  createdById   String?
+
+  @@unique([date, period, classId])
+  @@unique([date, period, reliefStaffId])
+}
+
+// ─────────────────────────── Attendance ───────────────────────────
+
+model SchoolDay {
+  date         DateTime @id @db.Date
+  isSchoolDay  Boolean
+  note         String? // "Poya", "Christmas Day", "Sports meet"...
+  updatedAt    DateTime @updatedAt
+  updatedById  String?
+}
+
+model AttendanceSubmission {
+  id            String   @id @default(cuid())
+  classId       String
+  class         Class    @relation(fields: [classId], references: [id])
+  date          DateTime @db.Date
+  submittedById String
+  submittedAt   DateTime @default(now())
+
+  @@unique([classId, date])
+}
+
+/// Exceptions only: no row on a submitted school day means present.
+model StudentAttendance {
+  id          String           @id @default(cuid())
+  date        DateTime         @db.Date
+  enrolmentId String
+  enrolment   Enrolment        @relation(fields: [enrolmentId], references: [id])
+  status      AttendanceStatus
+
+  @@unique([date, enrolmentId])
+  @@index([enrolmentId])
+}
+
+model StaffAttendance {
+  id            String                @id @default(cuid())
+  date          DateTime              @db.Date
+  staffId       String
+  staff         Staff                 @relation(fields: [staffId], references: [id])
+  arrivalTime   String? // "07:18"
+  departureTime String?
+  status        StaffAttendanceStatus
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  @@unique([date, staffId])
+}
+
+model LeaveType {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  leaves Leave[]
+}
+
+model Leave {
+  id           String    @id @default(cuid())
+  staffId      String
+  staff        Staff     @relation(fields: [staffId], references: [id])
+  leaveTypeId  String
+  leaveType    LeaveType @relation(fields: [leaveTypeId], references: [id])
+  fromDate     DateTime  @db.Date
+  toDate       DateTime  @db.Date
+  halfDay      Boolean   @default(false)
+  reason       String?
+  approvedById String?
+  approvedAt   DateTime?
+  rejectedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([staffId, fromDate])
+}
+
+// ─────────────────────────── Term exams ───────────────────────────
+
+model ExamMark {
+  id          String    @id @default(cuid())
+  termId      String
+  term        Term      @relation(fields: [termId], references: [id])
+  enrolmentId String
+  enrolment   Enrolment @relation(fields: [enrolmentId], references: [id])
+  subjectId   String
+  subject     Subject   @relation(fields: [subjectId], references: [id])
+  mark        Decimal?  @db.Decimal(5, 1)
+  isAbsent    Boolean   @default(false) // "AB" is stored separately from 0
+  updatedAt   DateTime  @updatedAt
+  updatedById String?
+
+  @@unique([termId, enrolmentId, subjectId])
+  @@index([termId, subjectId])
+}
+
+/// Versioned by year so historical results keep the scale used at the time.
+model GradeScale {
+  id                String   @id @default(cuid())
+  effectiveFromYear Int
+  grade             String // A, B, C, S, W
+  minMark           Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([effectiveFromYear, grade])
+}
+
+// ───────────────────────── National exams ─────────────────────────
+
+model ScholarshipResult {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id])
+  year       Int
+  indexNo    String
+  totalMarks Int
+  district   String
+  medium     Medium
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([year, indexNo])
+  @@index([indexNo])
+}
+
+model ScholarshipCutoff {
+  id        String   @id @default(cuid())
+  year      Int
+  district  String
+  medium    Medium
+  cutoff    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([year, district, medium])
+}
+
+model OLResult {
+  id        String           @id @default(cuid())
+  studentId String
+  student   Student          @relation(fields: [studentId], references: [id])
+  year      Int
+  indexNo   String
+  attempt   Int              @default(1)
+  grades    OLSubjectGrade[]
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@unique([year, indexNo])
+  @@index([indexNo])
+}
+
+model OLSubjectGrade {
+  id         String   @id @default(cuid())
+  olResultId String
+  olResult   OLResult @relation(fields: [olResultId], references: [id], onDelete: Cascade)
+  subject    String
+  grade      String // A, B, C, S, W
+
+  @@unique([olResultId, subject])
+}
+
+/// O/L → A/L qualification rule, stored per year (rule changes over time).
+model OLQualificationRule {
+  id                   String   @id @default(cuid())
+  effectiveFromYear    Int      @unique
+  minPasses            Int      @default(6)
+  minCredits           Int      @default(3) // C or better
+  requireFirstLanguage Boolean  @default(true)
+  requireMathematics   Boolean  @default(true)
+  notes                String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model ALStream {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  results ALResult[]
+}
+
+model ALResult {
+  id                 String           @id @default(cuid())
+  studentId          String
+  student            Student          @relation(fields: [studentId], references: [id])
+  year               Int
+  indexNo            String
+  streamId           String
+  stream             ALStream         @relation(fields: [streamId], references: [id])
+  // Imported from official results — never calculated.
+  zScore             Decimal?         @db.Decimal(6, 4)
+  districtRank       Int?
+  islandRank         Int?
+  universityEligible Boolean?
+  universityNotes    String?
+  grades             ALSubjectGrade[]
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@unique([year, indexNo])
+  @@index([indexNo])
+}
+
+model ALSubjectGrade {
+  id         String   @id @default(cuid())
+  alResultId String
+  alResult   ALResult @relation(fields: [alResultId], references: [id], onDelete: Cascade)
+  subject    String
+  grade      String // A, B, C, S, F
+
+  @@unique([alResultId, subject])
+}
+
+// ─────────────────── Co-curricular & certificates ───────────────────
+
+model Activity {
+  id          String       @id @default(cuid())
+  studentId   String
+  student     Student      @relation(fields: [studentId], references: [id])
+  year        Int
+  kind        ActivityKind
+  title       String
+  level       String? // School, Zonal, Provincial, National
+  position    String?
+  createdAt   DateTime     @default(now())
+  createdById String?
+  deletedAt   DateTime?
+
+  @@index([studentId, year])
+}
+
+model ConductNote {
+  id           String      @id @default(cuid())
+  studentId    String
+  student      Student     @relation(fields: [studentId], references: [id])
+  date         DateTime    @db.Date
+  kind         ConductKind
+  note         String
+  recordedById String
+  createdAt    DateTime    @default(now())
+  deletedAt    DateTime?
+
+  @@index([studentId, date])
+}
+
+model Certificate {
+  id         String            @id @default(cuid())
+  studentId  String
+  student    Student           @relation(fields: [studentId], references: [id])
+  kind       CertificateKind
+  serialNo   String            @unique // never reused
+  status     CertificateStatus @default(DRAFT)
+  data       Json // printed particulars at time of issue
+  issuedDate DateTime?         @db.Date
+  draftedById String
+  issuedById String?
+  pdfKey     String? // stored PDF of the signed certificate
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+}
+
+// ──────────────────────────── Settings ────────────────────────────
+
+/// Periods per day/week for a range of grades (R-37). Versioned by year.
+model PeriodConfig {
+  id                String   @id @default(cuid())
+  effectiveFromYear Int
+  gradeFrom         Int
+  gradeTo           Int
+  daysPerWeek       Int      @default(5)
+  periodsPerDay     Int      @default(8)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([effectiveFromYear, gradeFrom])
+}
+
+/// Simple key/value settings (e.g. "attendance.lateCountsAsPresent").
+model AppSetting {
+  key         String   @id
+  value       Json
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+}

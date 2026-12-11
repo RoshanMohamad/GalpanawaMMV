@@ -1,0 +1,51 @@
+# Galpanawa MMV — School Management System
+
+Student and staff records 2010–2040 for NK/Galpanawa Muslim Maha Vidyalaya.
+Project plan and rules: [claude.md](claude.md). Designs: Figma file linked in claude.md §3.
+
+## Local setup (no Docker)
+
+Needs Node.js 24 and PostgreSQL 16 running locally.
+
+1. Create the database (once), e.g. in `psql -U postgres`:
+   ```sql
+   CREATE DATABASE galpanawa_mmv;
+   ```
+2. Copy `.env.example` to `.env` and set `DATABASE_URL` with your Postgres password.
+3. Install, migrate and seed:
+   ```bash
+   npm install
+   npm run db:migrate     # applies prisma/migrations (includes the pg_trgm search indexes)
+   npm run db:seed        # reference data + starter accounts; prints temporary passwords once
+   ```
+4. Run:
+   ```bash
+   npm run dev            # http://localhost:3000
+   ```
+   Sign in as `principal` with the printed temporary password; you will be asked to set your own.
+
+## Checks
+
+```bash
+npm run lint && npm run typecheck
+npm test                 # Vitest unit tests for lib/domain
+```
+
+## What is built (Phase 0)
+
+- Sign-in with database sessions, account lockout, forced password change, role-based sidebar
+- Central permissions (`lib/auth/permissions.ts`), checked in every page and server action
+- Settings: grade bands (versioned by year), attendance/exam rules, periods, leave types, A/L streams,
+  O/L qualification rule, scholarship cut-offs, users & roles, audit log viewer, system health
+- Audit log written in the same transaction as each change
+- Business rules with tests: grading, ranking with ties, attendance %, NIC parsing, dates
+- Full Prisma schema for all modules (later phases build the screens)
+
+## What is built (Phase 1, in progress)
+
+- Students: searchable list (server-side paging, year/class filters), add/edit, guardians, class history, leaving date
+- Classes per year, copy classes to a new year, year-end promotion with per-student exceptions
+- Staff: list, add/edit, qualifications, promotion history, transfer/retirement/resignation
+- Excel import of students (`/students/import`): downloadable template, "check only" mode, per-row problem report
+- Class Teachers only see students in classes where they are the class teacher
+- Still to do in Phase 1: staff Excel import, and a run against a live database
