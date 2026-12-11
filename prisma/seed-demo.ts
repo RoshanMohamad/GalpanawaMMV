@@ -66,6 +66,8 @@ async function reset() {
   await db.enrolment.deleteMany({ where: { studentId: inIds } });
   await db.student.deleteMany({ where: { id: inIds } });
   const staff = { in: (await db.staff.findMany({ where: { staffNo: { startsWith: "DEMO-" } }, select: { id: true } })).map((s) => s.id) };
+  await db.reliefDuty.deleteMany({ where: { OR: [{ absentStaffId: staff }, { reliefStaffId: staff }] } });
+  await db.timetableSlot.deleteMany({ where: { staffId: staff } });
   await db.teachingAssignment.deleteMany({ where: { staffId: staff } });
   await db.qualification.deleteMany({ where: { staffId: staff } });
   await db.class.updateMany({ where: { classTeacherId: staff }, data: { classTeacherId: null } });

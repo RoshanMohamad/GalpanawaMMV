@@ -52,4 +52,5 @@ npm test                 # Vitest unit tests for lib/domain
 - Phase 2 search: `/search` plus live suggestions in the top bar; `npm run db:seed-demo` loads fake multi-year data for trying it
 - Phase 3 term exams: marks grid with autosave, ranks, averages, grade distribution, progress, term lock, PDF/Excel mark sheets and report cards; subjects under Settings
 - Phase 4 attendance: mobile-first class register (exceptions only), class attendance reports with Excel/PDF, staff arrival log, leave requests with Principal approval and monthly summary; school calendar (term dates, holidays) under Settings
+- Phase 5 timetable: teaching assignments with weekly load, editable class timetable with clash detection, teacher and master timetables, daily relief, PDF prints; `npm run db:seed-demo-timetable` fills a demo timetable
 - Still to do in Phase 1: staff Excel import

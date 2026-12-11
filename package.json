@@ -13,6 +13,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:seed-demo": "tsx prisma/seed-demo.ts",
+    "db:seed-demo-timetable": "tsx prisma/seed-demo-timetable.ts",
     "db:generate": "prisma generate",
     "postinstall": "prisma generate"
   },

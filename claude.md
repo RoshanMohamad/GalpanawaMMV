@@ -219,12 +219,12 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as wor
 - [x] **R-05** Staff promotions history and transfer / retirement / resignation exit — verified live 11/12/2026: promotions update service grade; exit deactivates sign-in
 
 ### Timetable and workload (proposal §3)
-- [ ] **R-06** Assign subjects + grades to each teacher; auto total weekly periods and free/relief periods
-- [ ] **R-07** Individual teacher timetable (view + print)
-- [ ] **R-08** Class timetables Grade 1–13 (view + print)
-- [ ] **R-09** School-wide master timetable (view + print)
-- [ ] **R-10** Automatic clash detection (teacher and classroom never double-booked)
-- [ ] **R-11** Daily relief: list free teachers for each period when someone is on leave; record relief duty
+- [x] **R-06** Assign subjects + grades to each teacher; auto total weekly periods and free/relief periods — assignments per teacher/class/subject with weekly load, still-to-place and free periods; verified live 11/12/2026
+- [x] **R-07** Individual teacher timetable (view + print) — teacher week view with load; PDF print
+- [x] **R-08** Class timetables Grade 1–13 (view + print) — editable grid (Principal, Clerk), read-only for teachers; PDF print
+- [x] **R-09** School-wide master timetable (view + print) — all classes on one screen; A4 landscape PDF
+- [x] **R-10** Automatic clash detection (teacher and classroom never double-booked) — teacher and room clashes refused in the editor and by database unique rules; weekly quota enforced; verified live 11/12/2026
+- [x] **R-11** Daily relief: list free teachers for each period when someone is on leave; record relief duty — absent teachers from approved leave or staff attendance, free teachers per period, relief recorded and audited; verified live 11/12/2026
 
 ### Attendance (proposal §4)
 - [x] **R-12** Fast class-wise student attendance (Present / Absent / Late), default all-present, tap to change — mobile-first register, only exceptions stored, holiday/weekend/future refusal, teacher 7-day window, re-submission audited; verified live 11/12/2026
@@ -257,7 +257,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as wor
 - [ ] **R-31** Auto-generated Leaving and Character certificates (serial numbered)
 - [~] **R-32** Role-based access: Principal, Admin Clerk, Class Teacher — sign-in, role-filtered nav, restricted pages and own-class scoping verified live 11/12/2026; lockout and force-change flow not yet exercised
 - [ ] **R-33** Automated daily backups, local + cloud
-- [~] **R-34** One-click PDF and Excel export: mark sheets, teacher timetables, rank lists, attendance registers, certificates — done so far: class mark sheet (PDF A4 landscape + Excel), student report card (PDF), class attendance report (PDF + Excel); timetables, certificates come with their modules
+- [~] **R-34** One-click PDF and Excel export: mark sheets, teacher timetables, rank lists, attendance registers, certificates — done so far: class mark sheet (PDF A4 landscape + Excel), student report card (PDF), class attendance report (PDF + Excel), class/teacher/master timetables (PDF; the HTTP routes were not live-tested, only the PDF rendering in a unit test); certificates come with their module
 
 ### Added by developer (not in proposal, needed to deliver it)
 - [~] **R-35** Historical data import (2010–present) from Excel templates, with validation report — student import verified live (template, check-only, per-row report, class auto-creation); staff and marks import still to do
@@ -348,6 +348,7 @@ Track answers here; don't guess on these.
 13. Whose Google account should hold the school's backup copy? It must be a school account, not the developer's.
 14. Does a **Late** mark count as present for attendance %? The Figma design currently assumes yes (attendance % = (school days − absent) ÷ school days). Late is still reported separately.
 15. Class Teachers may correct their class attendance register for the last 7 days (Admin Clerk and Principal: any date). Confirm this policy, and the staff start time used for lateness (07:30).
+16. Bell times for each period (needed on timetable printouts), and any rule for sharing relief fairly between teachers.
 
 ---
 
