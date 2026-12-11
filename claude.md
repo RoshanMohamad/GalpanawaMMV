@@ -212,11 +212,11 @@ all national-exam `indexNo` columns, and `(academicYearId, classId)` on enrolmen
 Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as work lands.
 
 ### Registry (proposal §2)
-- [~] **R-01** Student master registry: admission no, full name, NIC, DOB, gender, admission date, guardian contacts — built (Phase 1); not yet run against a live DB; own-class scoping for Class Teachers in place
-- [~] **R-02** Annual class promotions (bulk promote a class to next grade at year end, with exceptions) — built at /students/promotion (promote / repeat / left per student, Grade 13 completes); not yet run against a live DB
-- [~] **R-03** Date of leaving and leaving-certificate issuance — leaving date + reason recorded; the certificate itself is R-31 (Phase 7); not yet run against a live DB
-- [~] **R-04** Staff registry: name, NIC, service grade, first appointment, joined school, qualifications, assigned subjects — built (Phase 1); not yet run against a live DB; assigned subjects show once R-06 creates teaching assignments
-- [~] **R-05** Staff promotions history and transfer / retirement / resignation exit — built (Phase 1); not yet run against a live DB
+- [x] **R-01** Student master registry: admission no, full name, NIC, DOB, gender, admission date, guardian contacts — verified live 11/12/2026 (sign-in, create/edit, validation errors, audit entries, own-class scoping)
+- [x] **R-02** Annual class promotions (bulk promote a class to next grade at year end, with exceptions) — verified live 11/12/2026: promote / repeat / left per student, history kept, already-promoted class cannot be re-run
+- [~] **R-03** Date of leaving and leaving-certificate issuance — leaving date + reason verified live; the certificate itself is R-31 (Phase 7)
+- [x] **R-04** Staff registry: name, NIC, service grade, first appointment, joined school, qualifications, assigned subjects — verified live 11/12/2026; assigned subjects fill in once R-06 creates teaching assignments
+- [x] **R-05** Staff promotions history and transfer / retirement / resignation exit — verified live 11/12/2026: promotions update service grade; exit deactivates sign-in
 
 ### Timetable and workload (proposal §3)
 - [ ] **R-06** Assign subjects + grades to each teacher; auto total weekly periods and free/relief periods
@@ -255,14 +255,14 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as wor
 ### Other modules and security (proposal §8)
 - [ ] **R-30** Co-curricular, sports, prefects, awards, conduct remarks
 - [ ] **R-31** Auto-generated Leaving and Character certificates (serial numbered)
-- [~] **R-32** Role-based access: Principal, Admin Clerk, Class Teacher — sign-in, lockout, sessions, central permissions and role-filtered nav built; "own class" scoping lands with each module; not yet run against a live DB
+- [~] **R-32** Role-based access: Principal, Admin Clerk, Class Teacher — sign-in, role-filtered nav, restricted pages and own-class scoping verified live 11/12/2026; lockout and force-change flow not yet exercised
 - [ ] **R-33** Automated daily backups, local + cloud
 - [ ] **R-34** One-click PDF and Excel export: mark sheets, teacher timetables, rank lists, attendance registers, certificates
 
 ### Added by developer (not in proposal, needed to deliver it)
-- [~] **R-35** Historical data import (2010–present) from Excel templates, with validation report — student import built (template, check-only mode, per-row report); staff and marks import still to do; not yet run against a live DB
-- [~] **R-36** Audit log for marks, results and personal-data edits — `lib/audit.ts` + viewer built; settings and user changes are logged; marks/results/personal data are logged as those modules land
-- [~] **R-37** Settings screen: grade bands, periods/day, leave types, streams, O/L qualification rule, scholarship cut-offs — all screens and actions built; to tick after a run against a live DB
+- [~] **R-35** Historical data import (2010–present) from Excel templates, with validation report — student import verified live (template, check-only, per-row report, class auto-creation); staff and marks import still to do
+- [~] **R-36** Audit log for marks, results and personal-data edits — audit entries verified live for student/staff/class/import actions; marks and results logging lands with those modules
+- [~] **R-37** Settings screen: grade bands, periods/day, leave types, streams, O/L qualification rule, scholarship cut-offs — all settings pages render against the live DB; saving each form not yet exercised
 - [ ] **R-38** Principal dashboard: today's attendance, staff on leave, upcoming tasks, latest exam summaries
 - [ ] **R-39** Free-tier hosting on Oracle VM + Cloudflare Tunnel, with encrypted backups to R2 and the school's Drive, monthly restore test, and System health card (§2a, §8)
 

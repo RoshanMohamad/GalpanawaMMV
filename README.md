@@ -48,4 +48,5 @@ npm test                 # Vitest unit tests for lib/domain
 - Staff: list, add/edit, qualifications, promotion history, transfer/retirement/resignation
 - Excel import of students (`/students/import`): downloadable template, "check only" mode, per-row problem report
 - Class Teachers only see students in classes where they are the class teacher
-- Still to do in Phase 1: staff Excel import, and a run against a live database
+- Verified against a live database (sign-in, registry flows, promotion, Excel import, own-class scoping)
+- Still to do in Phase 1: staff Excel import
