@@ -246,11 +246,11 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as wor
 - [ ] **R-24** Year-over-year national exam trend reports (2010–2040)
 
 ### Search (proposal §7)
-- [ ] **R-25** Search by admission no or national exam index no
-- [ ] **R-26** Search by NIC (students and staff)
-- [ ] **R-27** Partial/full name live search with suggestions
-- [ ] **R-28** Filter by year + class (e.g. 11-A in 2018)
-- [ ] **R-29** Search by subject: teachers qualified/assigned; students with 'A' in a subject
+- [x] **R-25** Search by admission no or national exam index no — admission no and national-exam index no (Scholarship, O/L, A/L) verified live 11/12/2026
+- [x] **R-26** Search by NIC (students and staff) — student and staff NIC, old and new format, verified live 11/12/2026
+- [x] **R-27** Partial/full name live search with suggestions — partial/full name and initials search with live suggestions in the top bar; verified live, ~0.2 s in production mode on 1,260 demo students
+- [x] **R-28** Filter by year + class (e.g. 11-A in 2018) — year + class filter verified live (e.g. 11-A in 2020); Class Teachers limited to own classes
+- [x] **R-29** Search by subject: teachers qualified/assigned; students with 'A' in a subject — teachers by qualification/assignment, students with an A (O/L, A/L, and term marks once Phase 3 adds them); verified live
 
 ### Other modules and security (proposal §8)
 - [ ] **R-30** Co-curricular, sports, prefects, awards, conduct remarks
@@ -401,6 +401,7 @@ npm test               # Vitest unit tests (lib/domain)
 npx prisma migrate dev # schema changes (creates a new migration)
 npm run db:migrate     # apply migrations (prisma migrate deploy)
 npm run db:seed        # reference data + starter accounts (prints temporary passwords once)
+npm run db:seed-demo   # DEV ONLY: ~1,300 fake students 2018–2026, staff, results (add `-- --reset` to remove)
 # Local development uses a locally installed PostgreSQL 16 — no Docker (decided 05/12/2026).
 # Set DATABASE_URL in .env (copy .env.example). See README.md for first-time setup.
 

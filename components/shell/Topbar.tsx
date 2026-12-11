@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SearchBox } from "./SearchBox";
 import type { ReactNode } from "react";
 
 /** Page header from the Figma Topbar component: title, subtitle, global search, notifications. */
@@ -10,15 +10,7 @@ export function Topbar({ title, subtitle, actions }: { title: string; subtitle?:
         {subtitle && <p className="truncate text-[13px] text-muted">{subtitle}</p>}
       </div>
       {actions}
-      <Link
-        href="/search"
-        className="hidden w-72 items-center gap-2 rounded-lg border border-line bg-page px-3 py-2 text-[13px] text-muted hover:border-navy md:flex"
-      >
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3" />
-        </svg>
-        Search by name, index no or NIC…
-      </Link>
+      <SearchBox />
     </header>
   );
 }
