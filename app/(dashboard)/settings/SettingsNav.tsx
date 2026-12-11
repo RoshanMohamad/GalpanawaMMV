@@ -7,6 +7,7 @@ import { cx } from "@/components/ui";
 const ITEMS = [
   { href: "/settings/grade-bands", label: "Grade bands" },
   { href: "/settings/rules", label: "Attendance & exam rules" },
+  { href: "/settings/calendar", label: "School calendar" },
   { href: "/settings/periods", label: "Periods & timetable" },
   { href: "/settings/subjects", label: "Subjects" },
   { href: "/settings/leave-types", label: "Leave types" },

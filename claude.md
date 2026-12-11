@@ -227,10 +227,10 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as wor
 - [ ] **R-11** Daily relief: list free teachers for each period when someone is on leave; record relief duty
 
 ### Attendance (proposal §4)
-- [ ] **R-12** Fast class-wise student attendance (Present / Absent / Late), default all-present, tap to change
-- [ ] **R-13** Monthly, termly, annual attendance % per student and per class
-- [ ] **R-14** Staff arrival/departure log
-- [ ] **R-15** Leave log (Casual, Medical, Duty) + monthly summary for the Principal
+- [x] **R-12** Fast class-wise student attendance (Present / Absent / Late), default all-present, tap to change — mobile-first register, only exceptions stored, holiday/weekend/future refusal, teacher 7-day window, re-submission audited; verified live 11/12/2026
+- [x] **R-13** Monthly, termly, annual attendance % per student and per class — per-class report with Excel + PDF; unmarked days never count as present; verified live 11/12/2026
+- [x] **R-14** Staff arrival/departure log — daily entry pre-filled from approved leave, monthly summary; verified live 11/12/2026
+- [x] **R-15** Leave log (Casual, Medical, Duty) + monthly summary for the Principal — request/approve/reject/withdraw, overlap and no-school-day checks, Principal entries auto-approved; verified live 11/12/2026
 
 ### Term exams (proposal §5)
 - [x] **R-16** Marks entry per class × subject × term (spreadsheet-style grid, keyboard navigable, autosave) — grid with arrow/Enter navigation and autosave; AB stored separately from 0; verified live 11/12/2026
@@ -257,7 +257,7 @@ Status: `[ ]` not started · `[~]` in progress · `[x]` done. Update this as wor
 - [ ] **R-31** Auto-generated Leaving and Character certificates (serial numbered)
 - [~] **R-32** Role-based access: Principal, Admin Clerk, Class Teacher — sign-in, role-filtered nav, restricted pages and own-class scoping verified live 11/12/2026; lockout and force-change flow not yet exercised
 - [ ] **R-33** Automated daily backups, local + cloud
-- [~] **R-34** One-click PDF and Excel export: mark sheets, teacher timetables, rank lists, attendance registers, certificates — done so far: class mark sheet (PDF A4 landscape + Excel) and student report card (PDF); timetables, attendance registers and certificates come with their modules
+- [~] **R-34** One-click PDF and Excel export: mark sheets, teacher timetables, rank lists, attendance registers, certificates — done so far: class mark sheet (PDF A4 landscape + Excel), student report card (PDF), class attendance report (PDF + Excel); timetables, certificates come with their modules
 
 ### Added by developer (not in proposal, needed to deliver it)
 - [~] **R-35** Historical data import (2010–present) from Excel templates, with validation report — student import verified live (template, check-only, per-row report, class auto-creation); staff and marks import still to do
@@ -347,6 +347,7 @@ Track answers here; don't guess on these.
 12. Roughly how many students per year (now and in the past)? This is used for the storage budget.
 13. Whose Google account should hold the school's backup copy? It must be a school account, not the developer's.
 14. Does a **Late** mark count as present for attendance %? The Figma design currently assumes yes (attendance % = (school days − absent) ÷ school days). Late is still reported separately.
+15. Class Teachers may correct their class attendance register for the last 7 days (Admin Clerk and Principal: any date). Confirm this policy, and the staff start time used for lateness (07:30).
 
 ---
 

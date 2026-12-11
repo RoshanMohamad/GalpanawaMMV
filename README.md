@@ -51,4 +51,5 @@ npm test                 # Vitest unit tests for lib/domain
 - Verified against a live database (sign-in, registry flows, promotion, Excel import, own-class scoping)
 - Phase 2 search: `/search` plus live suggestions in the top bar; `npm run db:seed-demo` loads fake multi-year data for trying it
 - Phase 3 term exams: marks grid with autosave, ranks, averages, grade distribution, progress, term lock, PDF/Excel mark sheets and report cards; subjects under Settings
+- Phase 4 attendance: mobile-first class register (exceptions only), class attendance reports with Excel/PDF, staff arrival log, leave requests with Principal approval and monthly summary; school calendar (term dates, holidays) under Settings
 - Still to do in Phase 1: staff Excel import
