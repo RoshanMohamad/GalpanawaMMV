@@ -28,9 +28,14 @@ export default async function MasterPage({ searchParams }: PageProps<"/timetable
         title={`Master timetable ${year.year}`}
         subtitle={`${slots.length} periods placed across ${classes.length} classes. Cells show the subject code.`}
         actions={
-          <a href={`/api/timetable/master/pdf?year=${year.year}`} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold hover:bg-page">
-            PDF (A4 landscape)
-          </a>
+          <span className="flex gap-2">
+            <a href={`/api/timetable/master/pdf?year=${year.year}`} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold hover:bg-page">
+              PDF (A4 landscape)
+            </a>
+            <a href={`/api/timetable/master/xlsx?year=${year.year}`} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold hover:bg-page">
+              Excel
+            </a>
+          </span>
         }
       >
         <div className="overflow-x-auto">

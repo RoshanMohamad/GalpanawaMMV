@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, Pill, Table, buttonClass, inputClass } from "@/components/ui";
 import { requireCapability } from "@/lib/auth/current-user";
+import { can } from "@/lib/auth/permissions";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/domain/dates";
 import { normalizeNic } from "@/lib/domain/nic";
@@ -12,7 +13,7 @@ const PAGE_SIZE = 25;
 const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
 
 export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
-  await requireCapability("staff.view");
+  const user = await requireCapability("staff.view");
   const sp = await searchParams;
   const q = str(sp.q).trim();
   const type = str(sp.type);
@@ -37,9 +38,16 @@ export default async function StaffPage({ searchParams }: PageProps<"/staff">) {
       title="Staff"
       subtitle="Search by name, staff number or NIC"
       actions={
-        <Link href="/staff/new" className={buttonClass("primary")}>
-          + Add staff
-        </Link>
+        <div className="flex gap-2">
+          {can(user.role, "admin.import") && (
+            <Link href="/staff/import" className={buttonClass("secondary")}>
+              Excel import
+            </Link>
+          )}
+          <Link href="/staff/new" className={buttonClass("primary")}>
+            + Add staff
+          </Link>
+        </div>
       }
     >
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3">

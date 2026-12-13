@@ -53,9 +53,14 @@ export default async function TeacherTimetablePage({ searchParams }: PageProps<"
           <Card
             title={`${teacher.fullName} · ${year.year}`}
             actions={
-              <a href={`/api/timetable/teacher/pdf?year=${year.year}&id=${teacher.id}`} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold hover:bg-page">
-                PDF
-              </a>
+              <span className="flex gap-2">
+                <a href={`/api/timetable/teacher/pdf?year=${year.year}&id=${teacher.id}`} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold hover:bg-page">
+                  PDF
+                </a>
+                <a href={`/api/timetable/teacher/xlsx?year=${year.year}&id=${teacher.id}`} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold hover:bg-page">
+                  Excel
+                </a>
+              </span>
             }
           >
             <div className="overflow-x-auto">

@@ -56,6 +56,11 @@ export default async function ExamsPage({ searchParams }: PageProps<"/exams">) {
               </select>
             </label>
             <button className="rounded-lg border border-line px-4 py-2.5 text-sm font-semibold">Show</button>
+            {can(user.role, "admin.import") && (
+              <Link href="/exams/import" className="ml-auto text-sm font-semibold text-navy underline">
+                Import past marks from Excel
+              </Link>
+            )}
           </form>
         </Card>
 

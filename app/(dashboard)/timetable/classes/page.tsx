@@ -36,9 +36,14 @@ export default async function ClassTimetablePage({ searchParams }: PageProps<"/t
         title={`Class ${classLabel(cls)} · ${year.year}`}
         subtitle={cls.classTeacher ? `Class teacher: ${staffName(cls.classTeacher)} · ${days} days × ${periods} periods` : `${days} days × ${periods} periods`}
         actions={
-          <a href={`/api/timetable/class/pdf?year=${year.year}&id=${cls.id}`} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold hover:bg-page">
-            PDF
-          </a>
+          <span className="flex gap-2">
+            <a href={`/api/timetable/class/pdf?year=${year.year}&id=${cls.id}`} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold hover:bg-page">
+              PDF
+            </a>
+            <a href={`/api/timetable/class/xlsx?year=${year.year}&id=${cls.id}`} className="rounded-lg border border-line px-3 py-2 text-xs font-semibold hover:bg-page">
+              Excel
+            </a>
+          </span>
         }
       >
         <SlotGrid key={`${cls.id}-${year.id}`} classId={cls.id} days={days} periods={periods} readOnly={!edit} initial={initial} options={assignments.map((a) => ({ id: a.id, subject: a.subject.name, teacher: staffName(a.staff), required: a.periodsPerWeek }))} />
