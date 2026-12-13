@@ -25,5 +25,5 @@ describe("attendance register PDF", () => {
     const pages = (pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length;
     expect(pages).toBeGreaterThanOrEqual(1);
     expect(pages).toBeLessThanOrEqual(3);
-  });
+  }, 30_000); // PDF rendering takes several seconds on the low-memory dev machine
 });

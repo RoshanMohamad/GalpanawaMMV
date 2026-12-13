@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import type { Prisma } from "@/lib/generated/prisma/client";
 import { writeAudit } from "@/lib/audit";
 import { actionError, UserFacingError, type ActionState } from "@/lib/actions";
 import { authorize } from "@/lib/auth/current-user";
@@ -11,6 +12,7 @@ import { destroyAllSessionsFor } from "@/lib/auth/session";
 import { validateScale } from "@/lib/domain/grading";
 import {
   createUserSchema,
+  linkStaffSchema,
   cutoffSchema,
   gradeScaleSchema,
   namedItemSchema,
@@ -282,6 +284,7 @@ export async function createUser(_prev: ActionState, fd: FormData): Promise<Acti
       if (await tx.user.findUnique({ where: { username: v.username } })) {
         throw new UserFacingError(`The username “${v.username}” is already taken.`);
       }
+      const staff = v.staffId ? await linkableStaff(tx, v.staffId) : null;
       const created = await tx.user.create({
         data: { ...v, passwordHash, mustChangePassword: true, createdById: actor.id, updatedById: actor.id },
       });
@@ -290,12 +293,50 @@ export async function createUser(_prev: ActionState, fd: FormData): Promise<Acti
         action: "user.create",
         entity: "User",
         entityId: created.id,
-        summary: `User ${v.username} created as ${ROLE_LABEL[v.role]}`,
-        after: { username: v.username, displayName: v.displayName, role: v.role },
+        summary: `User ${v.username} created as ${ROLE_LABEL[v.role]}${staff ? `, linked to staff ${staff.staffNo}` : ""}`,
+        after: { username: v.username, displayName: v.displayName, role: v.role, staffNo: staff?.staffNo ?? null },
       });
     });
     revalidatePath("/settings/users");
     return { ok: true, message: `Account created. Temporary password for ${v.username}: ${temp} — give it to them privately; it is shown only once.` };
+  } catch (err) {
+    return actionError(err);
+  }
+}
+
+/** Staff record an account may be linked to: exists, still serving, and not already linked to another account. */
+async function linkableStaff(tx: Prisma.TransactionClient, staffId: string, exceptUserId?: string) {
+  const staff = await tx.staff.findFirst({ where: { id: staffId, deletedAt: null }, include: { user: { select: { id: true, username: true } } } });
+  if (!staff) throw new UserFacingError("That staff record was not found.");
+  if (staff.exitDate) throw new UserFacingError(`${staff.fullName} has left the school (${staff.exitType?.toLowerCase() ?? "exit"}), so the account cannot be linked.`);
+  if (staff.user && staff.user.id !== exceptUserId) throw new UserFacingError(`${staff.fullName} is already linked to the account “${staff.user.username}”.`);
+  return staff;
+}
+
+/** Link an account to its staff record (or unlink). A Class Teacher sees only classes where that staff member is class teacher. */
+export async function linkUserStaff(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const actor = await authorize("admin.users");
+    const v = linkStaffSchema.parse(form(fd));
+    const target = await db.$transaction(async (tx) => {
+      const before = await tx.user.findUniqueOrThrow({ where: { id: v.userId }, include: { staff: { select: { staffNo: true } } } });
+      if (!v.staffId && before.role === "CLASS_TEACHER") throw new UserFacingError("A Class Teacher account must stay linked to a staff record. Deactivate the account instead.");
+      const staff = v.staffId ? await linkableStaff(tx, v.staffId, v.userId) : null;
+      if ((before.staffId ?? null) === (v.staffId ?? null)) return { username: before.username, changed: false };
+      await tx.user.update({ where: { id: v.userId }, data: { staffId: v.staffId, updatedById: actor.id } });
+      await writeAudit(tx, {
+        userId: actor.id,
+        action: "user.linkStaff",
+        entity: "User",
+        entityId: v.userId,
+        summary: staff ? `${before.username} linked to staff ${staff.staffNo}` : `${before.username} unlinked from staff ${before.staff?.staffNo ?? ""}`.trim(),
+        before: { staffNo: before.staff?.staffNo ?? null },
+        after: { staffNo: staff?.staffNo ?? null },
+      });
+      return { username: before.username, changed: true };
+    });
+    revalidatePath("/settings/users");
+    return { ok: true, message: target.changed ? `Staff record for ${target.username} saved.` : "No change." };
   } catch (err) {
     return actionError(err);
   }

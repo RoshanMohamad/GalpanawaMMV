@@ -8,7 +8,7 @@ import { authorize } from "@/lib/auth/current-user";
 import { findDuplicateKeys } from "@/lib/domain/staffImportRows";
 import { MARKS_FIXED_COLUMNS, markText, matchSubjectHeaders, parseMarksRow, type MarksImportRow } from "@/lib/domain/marksImportRows";
 import { MARKS_IGNORED_COLUMNS, readSheet } from "@/lib/reports/excel/registryImport";
-import { MAX_IMPORT_ROWS, readUpload, safeRead } from "@/lib/importUpload";
+import { count, MAX_IMPORT_ROWS, readUpload, safeRead } from "@/lib/importUpload";
 import type { ExcelImportReport, ExcelImportState } from "@/components/forms/ExcelImportForm";
 
 type PlannedMark = { subjectId: string; subjectName: string; mark: number | null; absent: boolean };
@@ -112,7 +112,7 @@ export async function importMarks(_prev: ExcelImportState, fd: FormData): Promis
     }
     problems.sort((a, b) => a.row - b.row);
     const markCount = planned.reduce((n, p) => n + p.marks.length, 0);
-    const skippedNote = `${problems.length ? `; ${problems.length} rows need fixing` : ""}${emptyRows ? `; ${emptyRows} rows had no marks and were ignored` : ""}`;
+    const skippedNote = `${problems.length ? `; ${count(problems.length, "row")} ${problems.length === 1 ? "needs" : "need"} fixing` : ""}${emptyRows ? `; ${count(emptyRows, "row")} had no marks and ${emptyRows === 1 ? "was" : "were"} ignored` : ""}`;
 
     if (upload.dryRun || planned.length === 0) {
       // Preview how many saved marks would be replaced, using terms that already exist.
@@ -134,7 +134,7 @@ export async function importMarks(_prev: ExcelImportState, fd: FormData): Promis
         ok: true,
         report: { dryRun: true, total: rows.length, imported: 0, problems },
         message: upload.dryRun
-          ? `Check complete: ${planned.length} of ${rows.length} rows (${markCount} marks) are ready to import${changes ? `, replacing ${changes} different saved marks` : ""}${skippedNote}.`
+          ? `Check complete: ${planned.length} of ${count(rows.length, "row")} (${count(markCount, "mark")}) ready to import${changes ? `, replacing ${count(changes, "saved mark")} that ${changes === 1 ? "differs" : "differ"}` : ""}${skippedNote}.`
           : `Nothing to import${skippedNote}.`,
       };
     }
@@ -194,7 +194,7 @@ export async function importMarks(_prev: ExcelImportState, fd: FormData): Promis
           userId: user.id,
           action: "import.marks",
           entity: "ExamMark",
-          summary: `Excel import: ${creates.length} marks added, ${changed} changed, ${problems.length} rows skipped`,
+          summary: `Excel import: ${count(creates.length, "mark")} added, ${changed} changed, ${count(problems.length, "row")} skipped`,
           after: { file: upload.name, rows: rows.length, added: creates.length, changed, unchanged, optionalSubjectsAdded: optional.length, skipped: problems.length },
         });
         return { added: creates.length, changed, unchanged };
@@ -206,7 +206,7 @@ export async function importMarks(_prev: ExcelImportState, fd: FormData): Promis
     return {
       ok: true,
       report: { dryRun: false, total: rows.length, imported: planned.length, problems },
-      message: `Imported ${planned.length} rows: ${result.added} new marks, ${result.changed} changed, ${result.unchanged} already the same${skippedNote}.`,
+      message: `Imported ${count(planned.length, "row")}: ${count(result.added, "new mark")}, ${result.changed} changed, ${result.unchanged} already the same${skippedNote}.`,
     };
   } catch (err) {
     return actionError(err);

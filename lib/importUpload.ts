@@ -21,3 +21,6 @@ export async function safeRead<T>(read: () => Promise<T>): Promise<T> {
     throw new UserFacingError("Could not read that file. Is it a valid .xlsx made from the template?");
   }
 }
+
+/** "1 row", "3 rows" — counts in import messages. */
+export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

@@ -52,6 +52,12 @@ export const rulesSchema = z.object({
 
 export const ROLES = ["PRINCIPAL", "ADMIN_CLERK", "CLASS_TEACHER"] as const;
 
+const optionalStaffId = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => v || null);
+
 export const createUserSchema = z.object({
   username: z
     .string()
@@ -62,7 +68,11 @@ export const createUserSchema = z.object({
     .regex(/^[a-z0-9._-]+$/, "Use lowercase letters, numbers, dots, dashes or underscores"),
   displayName: z.string().trim().min(2, "Enter the person’s name").max(80),
   role: z.enum(ROLES),
-});
+  /** Staff record this account belongs to; blank = not linked. Class Teachers must be linked to see their class. */
+  staffId: optionalStaffId,
+}).refine((v) => v.role !== "CLASS_TEACHER" || v.staffId, { message: "Choose the teacher’s staff record — a Class Teacher sees only the class they are class teacher of.", path: ["staffId"] });
+
+export const linkStaffSchema = z.object({ userId: z.string().min(1), staffId: optionalStaffId });
 
 export const userIdSchema = z.object({ userId: z.string().min(1) });
 

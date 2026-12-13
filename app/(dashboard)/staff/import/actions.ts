@@ -7,7 +7,7 @@ import { actionError, UserFacingError } from "@/lib/actions";
 import { authorize } from "@/lib/auth/current-user";
 import { findDuplicateKeys, parseStaffRow, STAFF_IMPORT_COLUMNS, type StaffImportRow } from "@/lib/domain/staffImportRows";
 import { readSheet } from "@/lib/reports/excel/registryImport";
-import { MAX_IMPORT_ROWS, readUpload, safeRead } from "@/lib/importUpload";
+import { count, MAX_IMPORT_ROWS, readUpload, safeRead } from "@/lib/importUpload";
 import type { ExcelImportReport, ExcelImportState } from "@/components/forms/ExcelImportForm";
 
 /** R-35: validate (and optionally import) staff from the Excel template. Rows with problems are skipped, never half-saved. */
@@ -67,7 +67,7 @@ export async function importStaff(_prev: ExcelImportState, fd: FormData): Promis
             userId: user.id,
             action: "import.staff",
             entity: "Staff",
-            summary: `Excel import: ${importable.length} staff added, ${problems.length} rows skipped`,
+            summary: `Excel import: ${importable.length} staff added, ${count(problems.length, "row")} skipped`,
             after: { file: upload.name, rows: rows.length, imported: importable.length, skipped: problems.length },
           });
           return importable.length;
@@ -81,8 +81,8 @@ export async function importStaff(_prev: ExcelImportState, fd: FormData): Promis
       ok: true,
       report: { dryRun: upload.dryRun, total: rows.length, imported, problems },
       message: upload.dryRun
-        ? `Check complete: ${importable.length} of ${rows.length} rows are ready to import${problems.length ? `, ${problems.length} need fixing` : ""}.`
-        : `Imported ${imported} staff${problems.length ? `; ${problems.length} rows were skipped (see below)` : ""}.`,
+        ? `Check complete: ${importable.length} of ${count(rows.length, "row")} ready to import${problems.length ? `, ${problems.length} ${problems.length === 1 ? "needs" : "need"} fixing` : ""}.`
+        : `Imported ${imported} staff${problems.length ? `; ${count(problems.length, "row")} ${problems.length === 1 ? "was" : "were"} skipped (see below)` : ""}.`,
     };
   } catch (err) {
     return actionError(err);

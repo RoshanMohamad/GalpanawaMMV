@@ -16,6 +16,7 @@ export function ActionForm({
   className,
   resetOnSuccess = false,
   confirm,
+  inline = false,
   children,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
@@ -25,6 +26,8 @@ export function ActionForm({
   className?: string;
   resetOnSuccess?: boolean;
   confirm?: string;
+  /** Field and button side by side (for small one-field forms inside tables); messages wrap below. */
+  inline?: boolean;
   children?: ReactNode;
 }) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(action, {});
@@ -42,7 +45,7 @@ export function ActionForm({
     <form
       ref={formRef}
       action={formAction}
-      className={cx("flex flex-col gap-3", className)}
+      className={cx(inline ? "flex flex-wrap items-center gap-2 [&>[role]]:basis-full [&>ul]:basis-full" : "flex flex-col gap-3", className)}
       onSubmit={(e) => {
         if (confirm && !window.confirm(confirm)) e.preventDefault();
       }}
@@ -66,7 +69,11 @@ export function ActionForm({
   );
 }
 
+/** Field names whose automatic label would read badly ("Staff Id"). */
+const FIELD_LABELS: Record<string, string> = { staffId: "Staff record", classTeacherId: "Class teacher" };
+
 function labelFor(field: string) {
   if (field === "_") return "Form";
+  if (FIELD_LABELS[field]) return FIELD_LABELS[field];
   return field.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
 }
