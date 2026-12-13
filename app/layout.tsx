@@ -13,7 +13,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans text-ink">{children}</body>
+      {/* Browser extensions (e.g. Grammarly) add attributes to <body> before React loads; ignore those mismatches here only. */}
+      <body className="min-h-full font-sans text-ink" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }
